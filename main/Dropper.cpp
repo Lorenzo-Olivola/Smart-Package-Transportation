@@ -48,6 +48,13 @@ void Dropper::releaseCube() {
 
 bool Dropper::isEmpty() { return this->_empty; }
 
+bool Dropper::hasCube() {
+  bool detected = this->_isCubeDetected();
+  this->_empty = !detected;
+  this->_setLed(detected ? StatusLED::FULL : StatusLED::EMPTY);
+  return detected;
+}
+
 void Dropper::_onCubeInsertionResult(bool inserted) {
   if (inserted) {
     this->_empty = false;

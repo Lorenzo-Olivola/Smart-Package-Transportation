@@ -45,5 +45,8 @@ public:
 
   bool isEmpty();
 
+  // Legge il sensore IR adesso, aggiorna stato e LED e ritorna true se c'e' un cubo nella box
+  bool hasCube();
+
   bool cubeInsertionRequest();
 };
