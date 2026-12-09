@@ -24,7 +24,11 @@
     "type": "inject",
     "z": "pp_tab",
     "name": "Apri box sinistra (0)",
-    "props": [{ "p": "payload" }],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
     "repeat": "",
     "crontab": "",
     "once": false,
@@ -32,7 +36,11 @@
     "payloadType": "str",
     "x": 170,
     "y": 80,
-    "wires": [["pp_out_left"]]
+    "wires": [
+      [
+        "pp_out_left"
+      ]
+    ]
   },
   {
     "id": "pp_out_left",
@@ -52,7 +60,11 @@
     "type": "inject",
     "z": "pp_tab",
     "name": "Apri box destra (1)",
-    "props": [{ "p": "payload" }],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
     "repeat": "",
     "crontab": "",
     "once": false,
@@ -60,7 +72,11 @@
     "payloadType": "str",
     "x": 170,
     "y": 140,
-    "wires": [["pp_out_right"]]
+    "wires": [
+      [
+        "pp_out_right"
+      ]
+    ]
   },
   {
     "id": "pp_out_right",
@@ -73,34 +89,6 @@
     "broker": "pp_broker",
     "x": 470,
     "y": 140,
-    "wires": []
-  },
-  {
-    "id": "pp_inj_insert",
-    "type": "inject",
-    "z": "pp_tab",
-    "name": "Richiesta inserimento cubo",
-    "props": [{ "p": "payload" }],
-    "repeat": "",
-    "crontab": "",
-    "once": false,
-    "payload": "123e4567-e89b-12d3-a456-426614174000",
-    "payloadType": "str",
-    "x": 190,
-    "y": 200,
-    "wires": [["pp_out_insert"]]
-  },
-  {
-    "id": "pp_out_insert",
-    "type": "mqtt out",
-    "z": "pp_tab",
-    "name": "insert request",
-    "topic": "sm_iot_lab/pickup_point/1/cube/insert/request",
-    "qos": "0",
-    "retain": "false",
-    "broker": "pp_broker",
-    "x": 470,
-    "y": 200,
     "wires": []
   },
   {
@@ -117,25 +105,12 @@
     "rh": 0,
     "inputs": 0,
     "x": 160,
-    "y": 280,
-    "wires": [["pp_debug"]]
-  },
-  {
-    "id": "pp_in_insert",
-    "type": "mqtt in",
-    "z": "pp_tab",
-    "name": "insert response",
-    "topic": "sm_iot_lab/pickup_point/1/cube/insert/response",
-    "qos": "0",
-    "datatype": "json",
-    "broker": "pp_broker",
-    "nl": false,
-    "rap": true,
-    "rh": 0,
-    "inputs": 0,
-    "x": 160,
-    "y": 340,
-    "wires": [["pp_debug"]]
+    "y": 420,
+    "wires": [
+      [
+        "pp_debug"
+      ]
+    ]
   },
   {
     "id": "pp_in_status",
@@ -151,8 +126,12 @@
     "rh": 0,
     "inputs": 0,
     "x": 130,
-    "y": 400,
-    "wires": [["pp_debug"]]
+    "y": 480,
+    "wires": [
+      [
+        "pp_debug"
+      ]
+    ]
   },
   {
     "id": "pp_debug",
@@ -165,8 +144,160 @@
     "tostatus": false,
     "complete": "true",
     "targetType": "full",
-    "x": 470,
-    "y": 340,
+    "x": 520,
+    "y": 380,
     "wires": []
+  },
+  {
+    "id": "pp_inj_ins_left",
+    "type": "inject",
+    "z": "pp_tab",
+    "name": "Inserisci cubo box sinistra (0)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "payload": "",
+    "payloadType": "date",
+    "x": 190,
+    "y": 200,
+    "wires": [
+      [
+        "pp_uuid_left"
+      ]
+    ]
+  },
+  {
+    "id": "pp_uuid_left",
+    "type": "function",
+    "z": "pp_tab",
+    "name": "genera cubeId (UUID)",
+    "func": "// genera un UUID v4 (36 caratteri) come id del cubo\nmsg.payload = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {\n  var r = Math.random() * 16 | 0;\n  return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);\n});\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 200,
+    "wires": [
+      [
+        "pp_out_ins_left"
+      ]
+    ]
+  },
+  {
+    "id": "pp_out_ins_left",
+    "type": "mqtt out",
+    "z": "pp_tab",
+    "name": "insert request 0",
+    "topic": "sm_iot_lab/pickup_point/1/cube/0/insert/request",
+    "qos": "0",
+    "retain": "false",
+    "broker": "pp_broker",
+    "x": 690,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "pp_inj_ins_right",
+    "type": "inject",
+    "z": "pp_tab",
+    "name": "Inserisci cubo box destra (1)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "payload": "",
+    "payloadType": "date",
+    "x": 190,
+    "y": 260,
+    "wires": [
+      [
+        "pp_uuid_right"
+      ]
+    ]
+  },
+  {
+    "id": "pp_uuid_right",
+    "type": "function",
+    "z": "pp_tab",
+    "name": "genera cubeId (UUID)",
+    "func": "// genera un UUID v4 (36 caratteri) come id del cubo\nmsg.payload = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {\n  var r = Math.random() * 16 | 0;\n  return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);\n});\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 260,
+    "wires": [
+      [
+        "pp_out_ins_right"
+      ]
+    ]
+  },
+  {
+    "id": "pp_out_ins_right",
+    "type": "mqtt out",
+    "z": "pp_tab",
+    "name": "insert request 1",
+    "topic": "sm_iot_lab/pickup_point/1/cube/1/insert/request",
+    "qos": "0",
+    "retain": "false",
+    "broker": "pp_broker",
+    "x": 690,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "pp_in_insert_side",
+    "type": "mqtt in",
+    "z": "pp_tab",
+    "name": "insert response (0 e 1)",
+    "topic": "sm_iot_lab/pickup_point/1/cube/+/insert/response",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "pp_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 180,
+    "y": 340,
+    "wires": [
+      [
+        "pp_debug"
+      ]
+    ]
+  },
+  {
+    "id": "pp_in_insert_generic",
+    "type": "mqtt in",
+    "z": "pp_tab",
+    "name": "insert response (generico)",
+    "topic": "sm_iot_lab/pickup_point/1/cube/insert/response",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "pp_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 190,
+    "y": 380,
+    "wires": [
+      [
+        "pp_debug"
+      ]
+    ]
   }
 ]

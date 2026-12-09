@@ -52,6 +52,18 @@ static const char* release_request_cube_right_topic =
 static const char* release_response_cube_right_topic =
     PUBLISH_BASE PICKUP_POINT_N_STR "/cube/" RIGHT_DROPPER_POSITION_STR "/release/response";
 
+// Inserimento INDIPENDENTE per ogni box: si sceglie la box dal topic
+static const char* insert_request_cube_left_topic =
+    PUBLISH_BASE PICKUP_POINT_N_STR "/cube/" LEFT_DROPPER_POSITION_STR "/insert/request";
+static const char* insert_response_cube_left_topic =
+    PUBLISH_BASE PICKUP_POINT_N_STR "/cube/" LEFT_DROPPER_POSITION_STR "/insert/response";
+
+static const char* insert_request_cube_right_topic =
+    PUBLISH_BASE PICKUP_POINT_N_STR "/cube/" RIGHT_DROPPER_POSITION_STR "/insert/request";
+static const char* insert_response_cube_right_topic =
+    PUBLISH_BASE PICKUP_POINT_N_STR "/cube/" RIGHT_DROPPER_POSITION_STR "/insert/response";
+
+// Topic generico originale: sceglie da solo la prima box libera (lasciato per compatibilita')
 static const char* insert_request_cube_topic = PUBLISH_BASE PICKUP_POINT_N_STR "/cube/insert/request";
 static const char* insert_response_cube_topic = PUBLISH_BASE PICKUP_POINT_N_STR "/cube/insert/response";
 
@@ -61,8 +73,53 @@ Dropper rightDropper;
 WiFiClient client;
 PubSubClient mqttClient(client);
 
+// Gestisce una richiesta di inserimento su UNA box specifica, senza guardare l'altra.
+// Risposta JSON: {"pickupPointN":1,"cubeDropperN":0,"cubeId":"...","status":"inserted"|"error"|"full"}
+static void handle_insert_request(
+    Dropper& dropper, int position, const char* responseTopic, byte* payload, unsigned int length
+) {
+  StaticJsonDocument<300> doc;
+  doc["pickupPointN"] = PICKUP_POINT_N;
+  doc["cubeDropperN"] = position;
+
+  // copia sicura del payload (non e' terminato da '\0'), max 36 caratteri come un UUID
+  char cubeId[37];
+  size_t n = length < sizeof(cubeId) - 1 ? length : sizeof(cubeId) - 1;
+  memcpy(cubeId, payload, n);
+  cubeId[n] = '\0';
+  doc["cubeId"] = cubeId;
+
+  if (!dropper.isEmpty()) {
+    ESP_LOGE(TAG, "Dropper %d is already full!", position);
+    doc["status"] = "full";
+  } else {
+    // attende l'inserimento del cubo davanti al sensore IR (fino a ~75 s)
+    bool inserted = dropper.cubeInsertionRequest();
+    if (inserted) {
+      ESP_LOGD(TAG, "Cube inserted in dropper %d", position);
+    } else {
+      ESP_LOGD(TAG, "Cube NOT inserted in dropper %d", position);
+    }
+    doc["status"] = inserted ? "inserted" : "error";
+  }
+
+  char out[300];
+  size_t len = serializeJson(doc, out, sizeof(out));
+  mqttClient.publish(responseTopic, (const uint8_t*)out, len);
+}
+
 void on_mqtt_message_received(char* topic, byte* payload, unsigned int length) {
   ESP_LOGD(TAG, "Message arrived in topic: %s, length %d", topic, length);
+
+  if (strcmp(topic, insert_request_cube_left_topic) == 0) {
+    handle_insert_request(leftDropper, LEFT_DROPPER_POSITION, insert_response_cube_left_topic, payload, length);
+    return;
+  }
+
+  if (strcmp(topic, insert_request_cube_right_topic) == 0) {
+    handle_insert_request(rightDropper, RIGHT_DROPPER_POSITION, insert_response_cube_right_topic, payload, length);
+    return;
+  }
 
   if (strcmp(topic, release_request_cube_left_topic) == 0) {
     if (leftDropper.isEmpty()) {
@@ -181,6 +238,8 @@ void mqtt_connect() {
       ESP_LOGD(TAG, "MQTT connection established");
       mqttClient.subscribe(release_request_cube_left_topic);
       mqttClient.subscribe(release_request_cube_right_topic);
+      mqttClient.subscribe(insert_request_cube_left_topic);
+      mqttClient.subscribe(insert_request_cube_right_topic);
       mqttClient.subscribe(insert_request_cube_topic);
       mqttClient.publish("sm_iot_lab/pickup_point/" PICKUP_POINT_N_STR "/status", "up", true);
     } else {
@@ -191,7 +250,7 @@ void mqtt_connect() {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
 
   pinMode(leftIrPin, INPUT);
   pinMode(leftRedLedPin, OUTPUT);
@@ -217,6 +276,9 @@ void setup() {
   // >>> usa BROKER_IP e BROKER_PORT definiti in wifikeys.h
   mqttClient.setServer(BROKER_IP, BROKER_PORT);
   mqttClient.setCallback(on_mqtt_message_received);
+  // L'attesa del cubo blocca il loop fino a ~75 s: con il keepalive di default (15 s) il broker
+  // chiuderebbe la connessione prima della risposta. 120 s evita la disconnessione.
+  mqttClient.setKeepAlive(120);
 
   mqtt_connect();
 }
