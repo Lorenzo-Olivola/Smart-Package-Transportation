@@ -89,7 +89,7 @@ static void handle_insert_request(
   cubeId[n] = '\0';
   doc["cubeId"] = cubeId;
 
-  if (!dropper.isEmpty()) {
+  if (dropper.hasCube()) {
     ESP_LOGE(TAG, "Dropper %d is already full!", position);
     doc["status"] = "full";
   } else {
@@ -122,8 +122,8 @@ void on_mqtt_message_received(char* topic, byte* payload, unsigned int length) {
   }
 
   if (strcmp(topic, release_request_cube_left_topic) == 0) {
-    if (leftDropper.isEmpty()) {
-      ESP_LOGE(TAG, "Requested cube dropper 0 is empty!");
+    if (!leftDropper.hasCube()) {
+      ESP_LOGE(TAG, "Requested cube dropper 0: no cube detected by IR sensor!");
       return;
     }
     StaticJsonDocument<200> doc;
@@ -141,8 +141,8 @@ void on_mqtt_message_received(char* topic, byte* payload, unsigned int length) {
   }
 
   if (strcmp(topic, release_request_cube_right_topic) == 0) {
-    if (rightDropper.isEmpty()) {
-      ESP_LOGE(TAG, "Requested cube dropper 1 is empty!");
+    if (!rightDropper.hasCube()) {
+      ESP_LOGE(TAG, "Requested cube dropper 1: no cube detected by IR sensor!");
       return;
     }
     rightDropper.releaseCube();
@@ -250,7 +250,7 @@ void mqtt_connect() {
 }
 
 void setup() {
-  Serial.begin(9600);
+  Serial.begin(115200);
 
   pinMode(leftIrPin, INPUT);
   pinMode(leftRedLedPin, OUTPUT);
